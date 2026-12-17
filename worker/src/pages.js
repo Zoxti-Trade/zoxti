@@ -13,6 +13,7 @@ const SITE = "https://zoxti.com";
 const EXPLORER = "https://robinhoodchain.blockscout.com";
 const PONS = "https://ponsfamily.com/launchpad/{CA}";
 const X_URL = "https://x.com/usezoxti";
+const GITHUB = "https://github.com/zoxti-trade/zoxti";
 const EXAMPLE_HOLDER = "0xdac1904d823f7d6bcaaf431ceee40c934fed321b";
 const SOURCE_ORDER = ["BTC", "BASE_USDC", "ARB_USDT", "RH_ETH"];
 const SOURCE_WORD = { BTC: "BTC", BASE_USDC: "USDC", ARB_USDT: "USDT", RH_ETH: "ETH" };
@@ -72,7 +73,7 @@ function footer() {
   <div class="wrap">
     <div class="foot-cols">
       <div><h2>Product</h2><a href="/markets">Markets</a><a href="/sell">Sell</a><a href="/portfolio">Portfolio</a><a href="/partners">Partners</a></div>
-      <div><h2>Developers</h2><a href="/docs">Docs</a><a href="/docs#api">API</a><a href="/token#contracts">Contracts</a></div>
+      <div><h2>Developers</h2><a href="/docs">Docs</a><a href="/docs#api">API</a><a href="/token#contracts">Contracts</a><a href="${GITHUB}" rel="noopener">GitHub</a></div>
       <div><h2>Token</h2><a href="/token">$ZOXTI</a><a href="${PONS}" rel="noopener">Pons</a><a href="${EXPLORER}/token/{CA}" rel="noopener">Explorer</a></div>
       <div><h2>Zoxti</h2><a href="${X_URL}" rel="noopener">X @usezoxti</a><a href="/docs#regions">Restricted regions</a><a href="/docs#terms">Terms</a></div>
     </div>
@@ -477,7 +478,7 @@ ${zstep(30)}
     <h2 id="assets">Assets and routes</h2>
     <p>NVDA, TSLA, SPY, AAPL, QQQ, MSFT, AMZN, META, GOOGL and COIN. Each route is WETH → stock or WETH → USDG → stock; the cheaper one is chosen per order. Slippage protection is 1%.</p>
     <h2 id="api">API</h2>
-    <p>Base URL <code>https://zoxti.com</code>. JSON, no key, CORS open.</p>
+    <p>Base URL <code>https://zoxti.com</code>. JSON, no key, CORS open. Source code for the worker, the site and the router contract is on <a href="${GITHUB}" rel="noopener">GitHub</a>.</p>
     <h3>GET /v1/markets</h3><p>Prices in sats and USD, depth ladder and recent fills.</p>${ex("curl https://zoxti.com/v1/markets")}
     <h3>GET /v1/quote</h3><p><code>symbol</code>, <code>source</code> (BTC, BASE_USDC, ARB_USDT, RH_ETH), <code>amount</code> in the source's smallest unit.</p>${ex("curl 'https://zoxti.com/v1/quote?symbol=NVDA&source=BTC&amount=1000000'")}
     <h3>POST /v1/deposit</h3><p>Creates an order. Returns the steps to sign (PSBT for BTC, transactions for EVM sources) and an <code>orderId</code>.</p>${ex(`curl -X POST https://zoxti.com/v1/deposit -H 'content-type: application/json' \\\n  -d '{"symbol":"NVDA","source":"BTC","amount":"1000000","recipient":"0x…","btcAddress":"bc1q…"}'`)}
