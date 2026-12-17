@@ -1,4 +1,4 @@
-import { STOCKS, FALLBACK_ROUTER } from "./markets.js";
+﻿import { STOCKS, FALLBACK_ROUTER } from "./markets.js";
 import {
   getMarketsOverview,
   getLiveStockSwaps,
@@ -14,6 +14,7 @@ const EXPLORER = "https://robinhoodchain.blockscout.com";
 const PONS = "https://ponsfamily.com/launchpad/{CA}";
 const X_URL = "https://x.com/usezoxti";
 const GITHUB = "https://github.com/zoxti-trade/zoxti";
+const TICKER = "Token";
 const EXAMPLE_HOLDER = "0xdac1904d823f7d6bcaaf431ceee40c934fed321b";
 const SOURCE_ORDER = ["BTC", "BASE_USDC", "ARB_USDT", "RH_ETH"];
 const SOURCE_WORD = { BTC: "BTC", BASE_USDC: "USDC", ARB_USDT: "USDT", RH_ETH: "ETH" };
@@ -74,7 +75,7 @@ function footer() {
     <div class="foot-cols">
       <div><h2>Product</h2><a href="/markets">Markets</a><a href="/sell">Sell</a><a href="/portfolio">Portfolio</a><a href="/partners">Partners</a></div>
       <div><h2>Developers</h2><a href="/docs">Docs</a><a href="/docs#api">API</a><a href="/token#contracts">Contracts</a><a href="${GITHUB}" rel="noopener">GitHub</a></div>
-      <div><h2>Token</h2><a href="/token">$ZOXTI</a><a href="${PONS}" rel="noopener">Pons</a><a href="${EXPLORER}/token/{CA}" rel="noopener">Explorer</a></div>
+      <div><h2>Token</h2><a href="/token">${TICKER}</a><a href="${PONS}" rel="noopener">Pons</a><a href="${EXPLORER}/token/{CA}" rel="noopener">Explorer</a></div>
       <div><h2>Zoxti</h2><a href="${X_URL}" rel="noopener">X @usezoxti</a><a href="/docs#regions">Restricted regions</a><a href="/docs#terms">Terms</a></div>
     </div>
     <div class="foot-ca">
@@ -430,7 +431,7 @@ ${state ? `<section class="wrap split">
   <div class="split-fig"><dl class="facts">
     <div><dt>Routing fee</dt><dd>${(state.feeBps / 100).toFixed(2)}%</dd></div>
     <div><dt>Partner share</dt><dd>${state.partnerShareBps / 100}% of the fee</dd></div>
-    ${state.tokenLinked && state.partnerBoostMinBalance !== "0" ? `<div><dt>Partners holding ${int(Number(state.partnerBoostMinBalance) / 1e18)} $ZOXTI</dt><dd>${state.boostedShareBps / 100}% of the fee</dd></div>` : ""}
+    ${state.tokenLinked && state.partnerBoostMinBalance !== "0" ? `<div><dt>Partners holding ${int(Number(state.partnerBoostMinBalance) / 1e18)} ${TICKER}</dt><dd>${state.boostedShareBps / 100}% of the fee</dd></div>` : ""}
     <div><dt>Paid to partners so far</dt><dd>${num(state.totalPartnerEthPaid, 5)} ETH</dd></div>
     <div><dt>Contract</dt><dd><a href="${EXPLORER}/address/${state.address}" rel="noopener">${shortAddr(state.address)}</a></dd></div>
   </dl></div>
@@ -442,11 +443,11 @@ ${state ? `<section class="wrap split">
 async function tokenPage(env) {
   const state = await withTimeout(getRouterState(env), 5000);
   const mech = [];
-  if (state?.tokenLinked && state.discountMinBalance !== "0") mech.push(`Wallets holding at least ${int(Number(state.discountMinBalance) / 1e18)} $ZOXTI pay no routing fee on buys and sells.`);
-  if (state?.tokenLinked && state.partnerBoostMinBalance !== "0") mech.push(`Partners holding at least ${int(Number(state.partnerBoostMinBalance) / 1e18)} $ZOXTI receive ${state.boostedShareBps / 100}% of the routing fee instead of ${state.partnerShareBps / 100}%.`);
+  if (state?.tokenLinked && state.discountMinBalance !== "0") mech.push(`Wallets holding at least ${int(Number(state.discountMinBalance) / 1e18)} ${TICKER} pay no routing fee on buys and sells.`);
+  if (state?.tokenLinked && state.partnerBoostMinBalance !== "0") mech.push(`Partners holding at least ${int(Number(state.partnerBoostMinBalance) / 1e18)} ${TICKER} receive ${state.boostedShareBps / 100}% of the routing fee instead of ${state.partnerShareBps / 100}%.`);
   const body = `
 <section class="wrap page-head">
-  <h1>$ZOXTI</h1>
+  <h1>${TICKER}</h1>
   <p class="lede">The token of the Zoxti router on Robinhood Chain.</p>
   <p class="ca-line"><button class="copy" type="button" data-copy="{CA}"><code>{CA}</code></button> <a href="${PONS}" rel="noopener">Pons</a> <a href="${EXPLORER}/token/{CA}" rel="noopener">Explorer</a> <a href="${X_URL}" rel="noopener">X</a></p>
 </section>
@@ -461,7 +462,7 @@ ${mech.length ? `<section class="wrap split"><div class="split-text"><h2>What it
     <div><dt>ETH routed</dt><dd>${num(state.totalEthRouted, 4)}</dd></div>` : `<div><dt>Swap router in use</dt><dd><a href="${EXPLORER}/address/${FALLBACK_ROUTER}" rel="noopener">${FALLBACK_ROUTER}</a></dd></div>`}
   </dl></div>
 </section>`;
-  return layout({ path: "/token", title: "$ZOXTI", page: "token", description: "$ZOXTI token contract and the router mechanics it controls on Robinhood Chain.", body });
+  return layout({ path: "/token", title: TICKER, page: "token", description: "Zoxti token contract and the router mechanics it controls on Robinhood Chain.", body });
 }
 
 function docsPage() {
@@ -531,7 +532,7 @@ async function og(env, path) {
     const q = await withTimeout(computeQuote({ symbol: "NVDA", source: "BTC", rawAmount: 1_000_000n, routerAddress: config(env).routerAddress }), 5000);
     return ogImage("Buy stocks with Bitcoin.", q ? `0.01 BTC buys ${num(Number(q.stockOut) / 1e18, 2)} NVDA` : "zoxti.com");
   }
-  const titles = { "/markets": "Markets", "/sell": "Sell", "/portfolio": "Portfolio", "/partners": "Partners", "/token": "$ZOXTI", "/docs": "Docs" };
+  const titles = { "/markets": "Markets", "/sell": "Sell", "/portfolio": "Portfolio", "/partners": "Partners", "/token": TICKER, "/docs": "Docs" };
   return ogImage(titles[path] || "zoxti", "Tokenized US stocks on Robinhood Chain");
 }
 
