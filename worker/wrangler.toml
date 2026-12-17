@@ -1,0 +1,18 @@
+name = "zoxti"
+main = "src/index.js"
+compatibility_date = "2026-11-21"
+workers_dev = true
+preview_urls = false
+
+[vars]
+ZOXTI_ROUTER = ""
+TOKEN_ADDRESS = ""
+
+# Secrets (not here):
+#   npx wrangler secret put RELAY_API_KEY   (Relay quotes; keyless quotes are throttled)
+#   npx wrangler secret put RH_RPC_URL      (optional keyed Robinhood Chain RPC, tried before the public ones)
+
+[assets]
+directory = "../site"
+binding = "ASSETS"
+run_worker_first = ["/*", "!/assets/*", "!/favicon.svg", "!/favicon-32.png", "!/apple-touch-icon.png"]

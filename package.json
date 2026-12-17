@@ -1,0 +1,17 @@
+{
+  "name": "zoxti",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node dev.mjs",
+    "test": "node test/router.mjs && node test/swap.mjs",
+    "test:routes": "node test/routes.mjs",
+    "test:live": "node test/live.mjs"
+  },
+  "dependencies": {
+    "viem": "^2.21.0"
+  },
+  "devDependencies": {
+    "solc": "0.8.24"
+  }
+}
