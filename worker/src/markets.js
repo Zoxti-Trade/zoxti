@@ -69,6 +69,7 @@ export const ZOXTI_ROUTER_ABI = parseAbi([
   "function feeBps() view returns (uint16)",
   "function partnerShareBps() view returns (uint16)",
   "function boostedShareBps() view returns (uint16)",
+  "function hasFeeDiscount(address user) view returns (bool)",
 ]);
 
 const P = {

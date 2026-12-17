@@ -1,4 +1,4 @@
-﻿import { STOCKS, FALLBACK_ROUTER } from "./markets.js";
+import { STOCKS, FALLBACK_ROUTER } from "./markets.js";
 import {
   getMarketsOverview,
   getLiveStockSwaps,
@@ -169,7 +169,7 @@ ${quoteMeta(quote)}
 function quoteMeta(q) {
   if (!q) return `<p class="qmeta" id="cv-meta">Fetching a live quote from Relay and Robinhood Chain pools.</p>`;
   const route = [q.source === "RH_ETH" ? "ETH" : "Relay → ETH", ...q.hops.map((h) => feeLabel(h.fee) + " pool")].join(" → ");
-  return `<p class="qmeta" id="cv-meta"><span>${esc(route)} → ${esc(q.symbol)}</span><span>1 ${esc(q.symbol)} = ${int(q.impliedShareSats)} sats (${usd(q.impliedShareUsd)})</span><span>fee 0.50%</span><span>min ${num(Number(q.minOut) / 1e18, 4)}</span><span data-age="${q.quotedAt}">quoted ${utc(q.quotedAt)}</span></p>`;
+  return `<p class="qmeta" id="cv-meta"><span>${esc(route)} → ${esc(q.symbol)}</span><span>1 ${esc(q.symbol)} = ${int(q.impliedShareSats)} sats (${usd(q.impliedShareUsd)})</span><span>fee 0.50% · 0% with ${TICKER}</span><span>min ${num(Number(q.minOut) / 1e18, 4)}</span><span data-age="${q.quotedAt}">quoted ${utc(q.quotedAt)}</span></p>`;
 }
 
 // ---------- blocks ----------
@@ -452,7 +452,12 @@ async function tokenPage(env) {
   <p class="ca-line"><button class="copy" type="button" data-copy="0xa4b2e06f77f809ebfec0094af14c0a134968538b"><code>0xa4b2e06f77f809ebfec0094af14c0a134968538b</code></button> <a href="${PONS}" rel="noopener">Pons</a> <a href="${EXPLORER}/token/0xa4b2e06f77f809ebfec0094af14c0a134968538b" rel="noopener">Explorer</a> <a href="${X_URL}" rel="noopener">X</a></p>
 </section>
 ${zstep(46)}
-${mech.length ? `<section class="wrap split"><div class="split-text"><h2>What it does today</h2></div><div class="split-fig"><ul class="ruled plain">${mech.map((m) => `<li>${m}</li>`).join("")}</ul><p class="fig">Read from ZoxtiRouter at page load.</p></div></section>${zstep(64)}` : ""}
+${mech.length ? `<section class="wrap split"><div class="split-text"><h2>What it does today</h2></div><div class="split-fig"><ul class="ruled plain">${mech.map((m) => `<li>${m}</li>`).join("")}</ul><p class="fig">Read from ZoxtiRouter at page load.</p></div></section>
+<section class="forest"><div class="wrap split"><div class="split-text"><h2>Check a wallet</h2></div><div class="split-fig"><form class="builder" id="holder" autocomplete="off">
+  <label for="hc-addr">Robinhood Chain address</label>
+  <input id="hc-addr" name="address" placeholder="0x…" spellcheck="false">
+  <p class="mono" id="hc-out">The router reads the ${TICKER} balance at the moment of each swap.</p>
+</form></div></div></section>${zstep(64)}` : ""}
 <section class="wrap split" id="contracts">
   <div class="split-text"><h2>Contracts</h2></div>
   <div class="split-fig"><dl class="facts">
@@ -491,6 +496,7 @@ ${zstep(30)}
     <p>Add <code>?ref=0xYourAddress</code> to any Zoxti link, or pass <code>referrer</code> to <code>/v1/deposit</code> and <code>/v1/swap</code>. Add <code>&amp;stock=TSLA</code> to preselect a stock.</p>
     <h2 id="fees">Fees</h2>
     <p>Routing fee 0.50% of the ETH swapped, charged by the router. Pool fees (0.01% to 0.30%) and Relay's bridge fee are shown in each quote. Bitcoin network fees are paid by your wallet.</p>
+    <p>Wallets holding at least 1,000,000 ${TICKER} pay no routing fee: the router checks the balance of the buyer on buys and of the seller on sells, inside the swap. Partners holding at least 5,000,000 ${TICKER} receive 70% of the fee instead of 50%. Check any wallet on the <a href="/token">token page</a>.</p>
     <h2 id="regions">Restricted regions</h2>
     <p>Ordering is not available from the United States, Canada, the United Kingdom, Switzerland, Russia, Belarus or Ukraine. Requests from these countries receive HTTP 451 on order endpoints. Prices and portfolio lookups stay readable.</p>
     <h2 id="terms">Terms</h2>

@@ -935,6 +935,31 @@ export async function handleApi(request, env = {}) {
       });
     }
 
+    if (url.pathname === "/v1/holder" && request.method === "GET") {
+      const address = url.searchParams.get("address") || "";
+      if (!isEvm(address)) return json({ error: "Enter a 0x address." }, 400);
+      const state = await getRouterState(env);
+      if (!state?.tokenLinked) return json({ address, tokenLinked: false });
+      const res = await rpcBatch([
+        { jsonrpc: "2.0", id: 1, method: "eth_call", params: [{ to: state.projectToken, data: encodeFunctionData({ abi: erc20Abi, functionName: "balanceOf", args: [address] }) }, "latest"] },
+        { jsonrpc: "2.0", id: 2, method: "eth_call", params: [{ to: routerAddress, data: encodeFunctionData({ abi: ZOXTI_ROUTER_ABI, functionName: "hasFeeDiscount", args: [address] }) }, "latest"] },
+      ]);
+      const balance = BigInt(res.get(1)?.result || "0x0");
+      const feeFree = BigInt(res.get(2)?.result || "0x0") === 1n;
+      const boosted = state.partnerBoostMinBalance !== "0" && balance >= BigInt(state.partnerBoostMinBalance);
+      return json({
+        address,
+        tokenLinked: true,
+        token: state.projectToken,
+        balanceWei: balance.toString(),
+        discountMinBalanceWei: state.discountMinBalance,
+        partnerBoostMinBalanceWei: state.partnerBoostMinBalance,
+        feeBps: feeFree ? 0 : state.feeBps,
+        partnerShareBps: boosted ? state.boostedShareBps : state.partnerShareBps,
+        boostedShareBps: state.boostedShareBps,
+      });
+    }
+
     return json({ error: "Not found." }, 404);
   } catch (err) {
     const status = err.code === "INSUFFICIENT_FUNDS" ? 400 : err.code === "RATE_LIMITED" ? 503 : 502;

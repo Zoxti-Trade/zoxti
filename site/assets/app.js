@@ -125,7 +125,7 @@
     function renderMeta(q) {
       const route = [q.source === "RH_ETH" ? "ETH" : "Relay → ETH", ...q.hops.map((h) => fee(h.fee) + " pool")].join(" → ");
       meta.className = "qmeta";
-      meta.innerHTML = `<span>${esc(route)} → ${esc(q.symbol)}</span><span>1 ${esc(q.symbol)} = ${int(q.impliedShareSats)} sats (${usd(q.impliedShareUsd)})</span><span>fee 0.50%</span><span>min ${num(Number(q.minOut) / 1e18, 4)}</span>${q.spotEstimate ? "<span>estimate · exact quote at payment</span>" : ""}<span data-age="${q.quotedAt}"></span>`;
+      meta.innerHTML = `<span>${esc(route)} → ${esc(q.symbol)}</span><span>1 ${esc(q.symbol)} = ${int(q.impliedShareSats)} sats (${usd(q.impliedShareUsd)})</span><span>fee 0.50% · 0% with ZXTI</span><span>min ${num(Number(q.minOut) / 1e18, 4)}</span>${q.spotEstimate ? "<span>estimate · exact quote at payment</span>" : ""}<span data-age="${q.quotedAt}"></span>`;
       tickAge();
     }
 
@@ -336,6 +336,33 @@
     });
   }
 
+  // ---------- holder check ----------
+  const holder = $("#holder");
+  if (holder) {
+    const input = $("#hc-addr");
+    const out = $("#hc-out");
+    holder.addEventListener("submit", (e) => e.preventDefault());
+    input.addEventListener("input", async () => {
+      const a = input.value.trim();
+      if (!isEvm(a)) return;
+      out.textContent = "Reading the router…";
+      try {
+        const h = await api(`/v1/holder?address=${a}`);
+        if (input.value.trim() !== a) return;
+        if (!h.tokenLinked) { out.textContent = "The router has no token linked."; return; }
+        const bal = Number(h.balanceWei) / 1e18;
+        const need = Number(h.discountMinBalanceWei) / 1e18;
+        const boostNeed = Number(h.partnerBoostMinBalanceWei) / 1e18;
+        const lines = [`Holds ${int(bal)} ZXTI.`];
+        lines.push(h.feeBps === 0 ? "Routing fee: 0% on buys and sells." : `Routing fee: ${(h.feeBps / 100).toFixed(2)}%. ${int(need - bal)} more ZXTI for 0%.`);
+        if (boostNeed) lines.push(bal >= boostNeed ? `Partner share: ${h.partnerShareBps / 100}% of the fee.` : `Partner share: ${h.partnerShareBps / 100}% of the fee. ${int(boostNeed - bal)} more ZXTI for ${h.boostedShareBps / 100}%.`);
+        out.textContent = lines.join(" ");
+      } catch (e) {
+        out.textContent = e.message || "Could not read the router.";
+      }
+    });
+  }
+
   // ---------- portfolio ----------
   const pf = $("#pf");
   if (pf) {
@@ -378,7 +405,7 @@ ${held.length ? `<ol class="ruled holdings">${held.map((h) => `<li><a class="tk"
           try {
             const r = await api(`/v1/sell-quote?symbol=${sym.value}&sharesWei=${wei}`);
             if (id !== seqS) return;
-            q.innerHTML = `<span>receive ${num(Number(r.ethOut) / 1e18, 6)} ETH</span><span>${int(r.satsOut)} sats · ${usd(r.usdOut)}</span><span>min ${num(Number(r.minEthOut) / 1e18, 6)} ETH</span><span>fee 0.50%</span>`;
+            q.innerHTML = `<span>receive ${num(Number(r.ethOut) / 1e18, 6)} ETH</span><span>${int(r.satsOut)} sats · ${usd(r.usdOut)}</span><span>min ${num(Number(r.minEthOut) / 1e18, 6)} ETH</span><span>fee 0.50% · 0% with ZXTI</span>`;
             goBtn.disabled = false;
           } catch (e) { q.textContent = e.message; }
         };
