@@ -6,7 +6,7 @@ preview_urls = false
 
 [vars]
 ZOXTI_ROUTER = "0xaaada4d235383d1a14ffa0fa47d81cdd1747b7c9"
-TOKEN_ADDRESS = ""
+TOKEN_ADDRESS = "0xa4b2e06f77f809ebfec0094af14c0a134968538b"
 # "1" sends bridged orders into CREATE2 vaults; requires a keeper calling settleOrder.
 ORDER_VAULTS = "0"
 

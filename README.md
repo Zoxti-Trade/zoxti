@@ -2,7 +2,7 @@
 
 Buy US stock tokens on Robinhood Chain with Bitcoin, USDC or USDT.
 
-Live at [zoxti.com](https://zoxti.com) · [@usezoxti](https://x.com/usezoxti)
+Live at [zoxti.com](https://zoxti.com) · [@usezoxti](https://x.com/usezoxti) · $ZXTI [`0xa4b2e06f77f809ebfec0094af14c0a134968538b`](https://robinhoodchain.blockscout.com/token/0xa4b2e06f77f809ebfec0094af14c0a134968538b)
 
 Zoxti is non-custodial routing software. It quotes ten stock tokens straight from their Uniswap v3 pools on Robinhood Chain (chain 4663), prices them in sats, and routes a payment from another chain into the stock token in the buyer's own wallet. It is not a broker-dealer or an issuer, and it is not offered to persons in the United States, Canada, the United Kingdom, Switzerland, Russia, Belarus or Ukraine.
 

@@ -11,10 +11,10 @@ import {
 
 const SITE = "https://zoxti.com";
 const EXPLORER = "https://robinhoodchain.blockscout.com";
-const PONS = "https://ponsfamily.com/launchpad/{CA}";
+const PONS = "https://ponsfamily.com/launchpad/0xa4b2e06f77f809ebfec0094af14c0a134968538b";
 const X_URL = "https://x.com/usezoxti";
 const GITHUB = "https://github.com/zoxti-trade/zoxti";
-const TICKER = "Token";
+const TICKER = "$ZXTI";
 const EXAMPLE_HOLDER = "0xdac1904d823f7d6bcaaf431ceee40c934fed321b";
 const SOURCE_ORDER = ["BTC", "BASE_USDC", "ARB_USDT", "RH_ETH"];
 const SOURCE_WORD = { BTC: "BTC", BASE_USDC: "USDC", ARB_USDT: "USDT", RH_ETH: "ETH" };
@@ -75,14 +75,14 @@ function footer() {
     <div class="foot-cols">
       <div><h2>Product</h2><a href="/markets">Markets</a><a href="/sell">Sell</a><a href="/portfolio">Portfolio</a><a href="/partners">Partners</a></div>
       <div><h2>Developers</h2><a href="/docs">Docs</a><a href="/docs#api">API</a><a href="/token#contracts">Contracts</a><a href="${GITHUB}" rel="noopener">GitHub</a></div>
-      <div><h2>Token</h2><a href="/token">${TICKER}</a><a href="${PONS}" rel="noopener">Pons</a><a href="${EXPLORER}/token/{CA}" rel="noopener">Explorer</a></div>
+      <div><h2>Token</h2><a href="/token">${TICKER}</a><a href="${PONS}" rel="noopener">Pons</a><a href="${EXPLORER}/token/0xa4b2e06f77f809ebfec0094af14c0a134968538b" rel="noopener">Explorer</a></div>
       <div><h2>Zoxti</h2><a href="${X_URL}" rel="noopener">X @usezoxti</a><a href="/docs#regions">Restricted regions</a><a href="/docs#terms">Terms</a></div>
     </div>
     <div class="foot-ca">
       <span>Token contract</span>
-      <button class="copy" type="button" data-copy="{CA}"><code id="ca">{CA}</code></button>
+      <button class="copy" type="button" data-copy="0xa4b2e06f77f809ebfec0094af14c0a134968538b"><code id="ca">0xa4b2e06f77f809ebfec0094af14c0a134968538b</code></button>
       <span>Robinhood Chain 4663</span>
-      <a href="${EXPLORER}/token/{CA}" rel="noopener">Explorer</a>
+      <a href="${EXPLORER}/token/0xa4b2e06f77f809ebfec0094af14c0a134968538b" rel="noopener">Explorer</a>
       <a href="${PONS}" rel="noopener">Pons</a>
       <a href="${X_URL}" rel="noopener">X</a>
     </div>
@@ -100,7 +100,7 @@ export function ogName(path) {
 
 function layout({ path, title, description, body, page, data = {}, og = "" }) {
   const full = title === "zoxti" ? "zoxti — Buy stocks with Bitcoin" : `${title} — zoxti`;
-  const cfg = { ca: "{CA}", page, explorer: EXPLORER, chainId: 4663, ...data };
+  const cfg = { ca: "0xa4b2e06f77f809ebfec0094af14c0a134968538b", page, explorer: EXPLORER, chainId: 4663, ...data };
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -449,14 +449,14 @@ async function tokenPage(env) {
 <section class="wrap page-head">
   <h1>${TICKER}</h1>
   <p class="lede">The token of the Zoxti router on Robinhood Chain.</p>
-  <p class="ca-line"><button class="copy" type="button" data-copy="{CA}"><code>{CA}</code></button> <a href="${PONS}" rel="noopener">Pons</a> <a href="${EXPLORER}/token/{CA}" rel="noopener">Explorer</a> <a href="${X_URL}" rel="noopener">X</a></p>
+  <p class="ca-line"><button class="copy" type="button" data-copy="0xa4b2e06f77f809ebfec0094af14c0a134968538b"><code>0xa4b2e06f77f809ebfec0094af14c0a134968538b</code></button> <a href="${PONS}" rel="noopener">Pons</a> <a href="${EXPLORER}/token/0xa4b2e06f77f809ebfec0094af14c0a134968538b" rel="noopener">Explorer</a> <a href="${X_URL}" rel="noopener">X</a></p>
 </section>
 ${zstep(46)}
 ${mech.length ? `<section class="wrap split"><div class="split-text"><h2>What it does today</h2></div><div class="split-fig"><ul class="ruled plain">${mech.map((m) => `<li>${m}</li>`).join("")}</ul><p class="fig">Read from ZoxtiRouter at page load.</p></div></section>${zstep(64)}` : ""}
 <section class="wrap split" id="contracts">
   <div class="split-text"><h2>Contracts</h2></div>
   <div class="split-fig"><dl class="facts">
-    <div><dt>Token</dt><dd><code>{CA}</code></dd></div>
+    <div><dt>Token</dt><dd><code>0xa4b2e06f77f809ebfec0094af14c0a134968538b</code></dd></div>
     ${state ? `<div><dt>ZoxtiRouter</dt><dd><a href="${EXPLORER}/address/${state.address}" rel="noopener">${state.address}</a> · <a href="https://repo.sourcify.dev/4663/${state.address}" rel="noopener">Sourcify</a></dd></div>
     <div><dt>Orders settled</dt><dd>${int(state.totalOrdersSettled)}</dd></div>
     <div><dt>ETH routed</dt><dd>${num(state.totalEthRouted, 4)}</dd></div>` : `<div><dt>Swap router in use</dt><dd><a href="${EXPLORER}/address/${FALLBACK_ROUTER}" rel="noopener">${FALLBACK_ROUTER}</a></dd></div>`}
