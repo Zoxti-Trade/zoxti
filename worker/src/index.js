@@ -355,6 +355,8 @@ export function config(env = {}) {
   return {
     routerAddress: router,
     routerDeployed: router !== ZERO_ADDR,
+    // Bridged orders into CREATE2 vaults need a keeper to call settleOrder; off until one exists.
+    orderVaults: router !== ZERO_ADDR && env.ORDER_VAULTS === "1",
     tokenAddress: token !== ZERO_ADDR ? token : null,
   };
 }
@@ -512,7 +514,7 @@ export async function handleApi(request, env = {}) {
 
   const country = countryOf(request);
   const restricted = BLOCKED.has(country);
-  const { routerAddress, routerDeployed, tokenAddress } = config(env);
+  const { routerAddress, routerDeployed, orderVaults, tokenAddress } = config(env);
 
   try {
     if (url.pathname === "/v1/markets" && request.method === "GET") {
@@ -710,10 +712,9 @@ export async function handleApi(request, env = {}) {
       const eth = BigInt(preview.details.currencyOut.amount);
       const route = await bestRoute(symbol, eth);
 
-      // If ZoxtiRouter is deployed, compute deterministic CREATE2 Order Vault address
       let bridgeRecipient = body.recipient;
       let orderTicket = null;
-      if (routerAddress && routerAddress !== ZERO_ADDR) {
+      if (orderVaults) {
         const userSalt = keccak256(toHex(`${body.recipient}:${symbol}:${Date.now()}`));
         const predCall = encodeFunctionData({
           abi: ZOXTI_ROUTER_ABI,

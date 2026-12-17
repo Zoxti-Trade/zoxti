@@ -14,7 +14,7 @@ Zoxti is non-custodial routing software. It quotes ten stock tokens straight fro
 
 ## Router contract
 
-`contracts/ZoxtiRouter.sol` is the onchain router. **It is not deployed yet.** Until it is, the site swaps through the existing Robinhood Chain swap router and shows no partner or token mechanics.
+`contracts/ZoxtiRouter.sol` is deployed on Robinhood Chain at [`0xaaada4d235383d1a14ffa0fa47d81cdd1747b7c9`](https://robinhoodchain.blockscout.com/address/0xaaada4d235383d1a14ffa0fa47d81cdd1747b7c9) and verified on Sourcify ([exact match](https://repo.sourcify.dev/4663/0xaaada4d235383d1a14ffa0fa47d81cdd1747b7c9)). Every buy and sell on zoxti.com goes through it.
 
 What the contract does:
 
@@ -24,7 +24,9 @@ What the contract does:
 - `buyStock`, `sellStockForEth` and `sellStockForUsdg` are direct one-transaction swaps.
 - The fee is 0.50% by default and is capped at 2% in `setConfig`. A referrer gets 50% of the fee, or 70% when they hold `partnerBoostMinBalance` of the project token. Buyers holding `discountMinBalance` pay no fee.
 
-The contract will be verified on Sourcify after deployment, and its address will be added here.
+Bridged payments currently land in the buyer's own wallet, and the tracker prepares a single `buyStock` transaction. Order addresses (`ORDER_VAULTS = "1"` in `wrangler.toml`) stay off until a keeper that calls `settleOrder` is running.
+
+`npm run test:router-live` checks the deployed router's config and simulates `buyStock` with a referrer for all ten stocks.
 
 ## API
 

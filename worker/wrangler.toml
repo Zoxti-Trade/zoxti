@@ -5,8 +5,14 @@ workers_dev = true
 preview_urls = false
 
 [vars]
-ZOXTI_ROUTER = ""
+ZOXTI_ROUTER = "0xaaada4d235383d1a14ffa0fa47d81cdd1747b7c9"
 TOKEN_ADDRESS = ""
+# "1" sends bridged orders into CREATE2 vaults; requires a keeper calling settleOrder.
+ORDER_VAULTS = "0"
+
+[[kv_namespaces]]
+binding = "ORDERS"
+id = "420a98b52b9f4d81aa717667c3b1e080"
 
 # Secrets (not here):
 #   npx wrangler secret put RELAY_API_KEY   (Relay quotes; keyless quotes are throttled)

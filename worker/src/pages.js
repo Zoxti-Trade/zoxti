@@ -216,7 +216,7 @@ function stations(list, live = false) {
 
 async function homePage(env, url) {
   const symbol = STOCKS[(url.searchParams.get("stock") || "").toUpperCase()] ? url.searchParams.get("stock").toUpperCase() : "NVDA";
-  const { routerAddress, routerDeployed } = config(env);
+  const { routerAddress, routerDeployed, orderVaults } = config(env);
   const [overview, swaps, quote] = await Promise.all([
     withTimeout(getMarketsOverview(), 6000),
     withTimeout(getLiveStockSwaps(), 4000),
@@ -243,8 +243,8 @@ ${zstep(34)}
   <h2 class="h-sec">How an order moves</h2>
   ${stations([
     { label: "You send BTC", note: "Sign once in your Bitcoin wallet. Relay bridges it to ETH on Robinhood Chain, usually in 10 to 30 minutes for one confirmation." },
-    { label: routerDeployed ? "Lands in your order vault" : "ETH lands on Robinhood Chain", note: routerDeployed ? `A one-time address computed by <a href="${EXPLORER}/address/${routerAddress}" rel="noopener">ZoxtiRouter</a> for this order only. Nobody else can move it.` : "Delivered to the 0x address you enter. You keep the key." },
-    { label: "Stocks arrive in your wallet", note: routerDeployed ? "The router swaps through the deepest pool and sends the shares to you. If the price moved past your minimum, the ETH is refunded instead." : "One transaction swaps the ETH into the stock through the deepest pool. The tracker prepares it for you." },
+    { label: orderVaults ? "Lands in your order vault" : "ETH lands on Robinhood Chain", note: orderVaults ? `A one-time address computed by <a href="${EXPLORER}/address/${routerAddress}" rel="noopener">ZoxtiRouter</a> for this order only. Nobody else can move it.` : "Delivered to the 0x address you enter. You keep the key." },
+    { label: "Stocks arrive in your wallet", note: orderVaults ? "The router swaps through the deepest pool and sends the shares to you. If the price moved past your minimum, the ETH is refunded instead." : routerDeployed ? `One transaction through <a href="${EXPLORER}/address/${routerAddress}" rel="noopener">ZoxtiRouter</a> swaps the ETH into the stock through the deepest pool. The tracker prepares it for you.` : "One transaction swaps the ETH into the stock through the deepest pool. The tracker prepares it for you." },
   ])}
 </section>
 ${zstep(70)}

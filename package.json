@@ -6,7 +6,8 @@
     "dev": "node dev.mjs",
     "test": "node test/router.mjs && node test/swap.mjs",
     "test:routes": "node test/routes.mjs",
-    "test:live": "node test/live.mjs"
+    "test:live": "node test/live.mjs",
+    "test:router-live": "node test/router-live.mjs"
   },
   "dependencies": {
     "viem": "^2.21.0"
