@@ -18,6 +18,7 @@ import {
 import { renderPage, renderNotFound } from "./pages.js";
 
 const RELAY = "https://api.relay.link/quote";
+const RELAY_V3 = "https://api.relay.link/quote/v3";
 const BTC = "bc1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqmql8k8";
 const RATE_USERS = [
   "1PuJjnF476W3zXfVYmJfGnouzFDAXakkL4",
@@ -91,7 +92,7 @@ async function spotPrices() {
 async function relayQuote({ user, recipient, originChainId, originCurrency, amount }) {
   const headers = { "content-type": "application/json" };
   if (relayKey) headers["x-api-key"] = relayKey;
-  const res = await fetch(RELAY, {
+  const res = await fetch(relayKey ? RELAY_V3 : RELAY, {
     method: "POST",
     headers,
     body: JSON.stringify({
@@ -111,6 +112,12 @@ async function relayQuote({ user, recipient, originChainId, originCurrency, amou
     err.code = body.errorCode || "RELAY";
     throw err;
   }
+  // /quote/v3 returns flat steps; the order flow reads the legacy items[] shape.
+  body.steps = (body.steps || []).map((s) => (s.items ? s : {
+    ...s,
+    requestId: s.requestId || body.requestId,
+    items: [{ status: s.status, data: s.data, check: s.check }],
+  }));
   return body;
 }
 
@@ -436,7 +443,7 @@ export async function getOrder(env, id) {
   let relay = null;
   if (record.requestId) {
     try {
-      const r = await fetch(`https://api.relay.link/intents/status/v2?requestId=${record.requestId}`);
+      const r = await fetch(`https://api.relay.link/intents/status/v3?requestId=${record.requestId}`);
       if (r.ok) relay = await r.json();
     } catch {}
   }
